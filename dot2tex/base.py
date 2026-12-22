@@ -397,6 +397,12 @@ class DotConvBase:
                 texmode = self.options.get('texmode', 'verbatim')
                 if not is_multiline_label(drawobj):
                     label = text = drawobj.attr.get('label', '')
+                    if text.strip() == '\\N' and \
+                            not isinstance(drawobj, dotparsing.DotEdge):
+                        # \N is the Graphviz default label and stands
+                        # for the node name, as in get_label()
+                        label = text = getattr(drawobj, 'name', None) or \
+                            getattr(drawobj, 'graph_name', '')
                 if drawobj.attr.get('texmode', ''):
                     texmode = drawobj.attr['texmode']
                 if texlbl_name in drawobj.attr:

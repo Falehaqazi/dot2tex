@@ -607,5 +607,38 @@ class MultilineTests(unittest.TestCase):
         self.assertFalse(is_multiline_label(mobj({"label": "line1\nlin2\nline3"})))
 
 
+class DefaultNodeLabelIssue132Tests(unittest.TestCase):
+    # https://github.com/sagemath/dot2tex/issues/132
+    # xdot output of "digraph { a }", so Graphviz is not needed
+    testxdotgraph = r"""
+    digraph {
+        graph [_draw_="c 9 -#fffffe00 C 7 -#ffffff P 4 0 0 0 36 54 36 54 0 ",
+            bb="0,0,54,36",
+            xdotversion=1.7];
+        node [label="\N"];
+        a [_draw_="c 7 -#000000 e 27 18 27 18 ",
+            _ldraw_="F 14 11 -Times-Roman c 7 -#000000 T 27 13.8 0 7 1 -a ",
+            height=0.5,
+            pos="27,18",
+            width=0.75];
+    }
+    """
+
+    def test_default_label_pgf(self):
+        code = dot2tex.dot2tex(self.testxdotgraph, format='pgf', figonly=True)
+        self.assertIn("node {a};", code)
+        self.assertNotIn("backslash", code)
+
+    def test_default_label_pstricks(self):
+        code = dot2tex.dot2tex(self.testxdotgraph, format='pst', figonly=True)
+        self.assertIn("{a}", code)
+        self.assertNotIn("backslash", code)
+
+    def test_default_label_math_mode(self):
+        code = dot2tex.dot2tex(self.testxdotgraph, format='pgf', figonly=True,
+                               texmode='math')
+        self.assertIn("node {$a$};", code)
+
+
 if __name__ == '__main__':
     unittest.main()
